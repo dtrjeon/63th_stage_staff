@@ -661,6 +661,83 @@
     background:var(--ink);
     border-color:var(--ink);
   }
+
+  /* ---- 교사·헬퍼 희망순위 / 특이사항 ---- */
+  .pref-panel{
+    max-width:720px;
+    margin:0 auto 10px;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    background:var(--panel);
+    padding:12px 10px 8px;
+  }
+  .pref-panel .pool-head{ padding:0 4px; margin-bottom:2px; }
+  .pref-sub{
+    font-size:11px;
+    color:var(--ink-soft);
+    line-height:1.5;
+    padding:0 4px 8px;
+  }
+  .pref-row{
+    display:grid;
+    grid-template-columns: 62px 58px 58px minmax(0, 1fr);
+    gap:5px;
+    align-items:center;
+    padding:6px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .pref-row:last-child{ border-bottom:none; }
+  .pref-head{
+    font-size:10.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    text-align:center;
+    background:#F6F8FB;
+    border-radius:8px;
+    border-bottom:none;
+    padding:7px 4px;
+  }
+  .pref-name{
+    min-width:0;
+    line-height:1.2;
+    text-align:center;
+  }
+  .pref-name b{
+    display:block;
+    font-size:clamp(11px, 3.3vw, 13px);
+    font-weight:700;
+    white-space:nowrap;
+    letter-spacing:-0.03em;
+  }
+  .pref-name .pk{
+    display:inline-block;
+    font-size:9px;
+    font-weight:700;
+    border-radius:6px;
+    padding:1px 5px;
+    margin-bottom:2px;
+  }
+  .pref-name .pk.t{ background:#E9F4F1; color:var(--teal); }
+  .pref-name .pk.h{ background:#F1EBF7; color:var(--helper); }
+  .pref-name .pw{
+    display:block;
+    font-size:9.5px;
+    color:var(--ink-soft);
+    margin-top:1px;
+  }
+  .pref-row select, .pref-row input[type="text"]{
+    width:100%;
+    min-width:0;
+    font-family:inherit;
+    font-size:12px;
+    padding:7px 3px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .pref-row select{ text-align:center; text-align-last:center; padding-left:2px; padding-right:2px; }
+  .pref-row input[type="text"]{ padding:7px 8px; }
 </style>
 </head>
 <body>
@@ -769,6 +846,12 @@
   <div class="history-list" id="historyList">
     <div class="history-empty">아직 변경 기록이 없습니다.</div>
   </div>
+</div>
+
+<div class="pref-panel" id="prefPanel">
+  <div class="pool-head">📋 교사·헬퍼 희망 순위 / 특이사항</div>
+  <div class="pref-sub">이름은 등록(배치)된 인원과 미등록 인원에서 자동으로 불러옵니다. 1순위·2순위는 희망 단계를 고르고, 특이사항은 자유롭게 적으세요. 입력하면 이 기기에 자동 저장됩니다.</div>
+  <div id="prefTable"></div>
 </div>
 
 <main id="main">
@@ -925,6 +1008,78 @@ function sheetReady(){
 // ---- 구글시트가 없을 때: 이 기기(브라우저)에 저장 ----
 const LOCAL_KEY = 'stage63_plans_v1';
 
+// ---- 교사·헬퍼 희망순위(1순위/2순위=희망 단계) + 특이사항: 이름별로 저장 ----
+const PREF_KEY = 'stage63_prefs_v1';
+let prefs = {};          // { 이름: { p1:'1~5', p2:'1~5', note:'...' } }
+let prefsDirty = false;  // 시트 연동 모드에서 아직 저장 안 한 변경이 있는지
+let currentPrefPeople = [];
+try{ prefs = JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {}; }catch(err){ prefs = {}; }
+function savePrefsLocal(){
+  try{ localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }catch(err){}
+}
+function escHtml(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+// 교사/헬퍼로 표시된 사람: 단계에 배치된 인원(등록) + 미등록 인원
+function prefPeople(){
+  const list = [], seen = new Set();
+  const kindOf = p => (p && (p.code === '교사' || p.code === '헬퍼')) ? p.code : null;
+  data.forEach(j=>{
+    roleKeys.forEach(k=>{
+      const p = j[k];
+      if(!p || !p.name) return;
+      const kind = kindOf(p), name = String(p.name).trim();
+      if(!kind || seen.has(name)) return;
+      seen.add(name);
+      list.push({ name, kind, place: `${j.no}단계` });
+    });
+  });
+  unregisteredPeople.forEach(p=>{
+    const kind = kindOf(p), name = String(p.name || '').trim();
+    if(!kind || !name || seen.has(name)) return;
+    seen.add(name);
+    list.push({ name, kind, place: '미배치' });
+  });
+  return list;
+}
+function renderPrefs(){
+  const box = document.getElementById('prefTable');
+  if(!box) return;
+  currentPrefPeople = prefPeople();
+  if(currentPrefPeople.length === 0){
+    box.innerHTML = '<div class="pool-empty">교사·헬퍼로 등록된 인원이 없습니다.</div>';
+    return;
+  }
+  const opts = sel => '<option value="">-</option>' +
+    [1,2,3,4,5].map(n=> `<option value="${n}"${String(sel) === String(n) ? ' selected' : ''}>${n}단계</option>`).join('');
+  box.innerHTML =
+    `<div class="pref-row pref-head"><div>이름</div><div>1순위</div><div>2순위</div><div>특이사항</div></div>` +
+    currentPrefPeople.map((p, i)=>{
+      const v = prefs[p.name] || {};
+      return `<div class="pref-row">
+        <div class="pref-name"><span class="pk ${p.kind === '교사' ? 't' : 'h'}">${p.kind}</span><b>${escHtml(p.name)}</b><span class="pw">${p.place}</span></div>
+        <select data-i="${i}" data-f="p1" aria-label="${escHtml(p.name)} 1순위">${opts(v.p1)}</select>
+        <select data-i="${i}" data-f="p2" aria-label="${escHtml(p.name)} 2순위">${opts(v.p2)}</select>
+        <input type="text" data-i="${i}" data-f="note" value="${escHtml(v.note || '')}" placeholder="특이사항" aria-label="${escHtml(p.name)} 특이사항">
+      </div>`;
+    }).join('');
+}
+function onPrefInput(e){
+  const t = e.target;
+  if(!t || t.dataset.i === undefined) return;
+  const person = currentPrefPeople[Number(t.dataset.i)];
+  if(!person) return;
+  const f = t.dataset.f;
+  if(!prefs[person.name]) prefs[person.name] = { p1:'', p2:'', note:'' };
+  const v = prefs[person.name];
+  v[f] = t.value;
+  if((f === 'p1' || f === 'p2') && v.p1 && v.p1 === v.p2){
+    showToast('1순위와 2순위가 같습니다');
+  }
+  savePrefsLocal();
+  prefsDirty = true;
+}
+
 function saveLocal(planKey, d, rk, pool, hist){
   try{
     const all = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
@@ -1033,6 +1188,11 @@ async function loadFromSheet(silent){
       rosterByName = {};
       json.roster.forEach(p=>{ if(p.name) rosterByName[String(p.name).trim()] = { phone: p.phone }; });
     }
+    if(json.ok && json.prefs && typeof json.prefs === 'object' && !Array.isArray(json.prefs)){
+      prefs = Object.assign({}, prefs, json.prefs);
+      savePrefsLocal();
+      renderPrefs();
+    }
     if(json.ok && Array.isArray(json.history)){
       historyLog = json.history;
       renderHistory();
@@ -1056,7 +1216,7 @@ async function saveToSheet(historyText, planOverride, dataOverride, roleKeysOver
     const res = await fetch(SHEET_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' }, // preflight(OPTIONS) 회피용
-      body: JSON.stringify({ plan, rows, historyText: historyText || undefined }),
+      body: JSON.stringify({ plan, rows, historyText: historyText || undefined, prefs }),
     });
     const json = await res.json().catch(()=>null);
     if(json && json.ok && Array.isArray(json.history) && plan === activePlan){
@@ -1153,6 +1313,7 @@ function codeLabel(p){
 }
 
 function renderPool(){
+  renderPrefs();
   if(unregisteredPeople.length === 0){
     poolListEl.innerHTML = '<div class="pool-empty">등록된 미배치 인원이 없습니다.</div>';
     return;
@@ -1324,6 +1485,7 @@ function render(highlightJo, highlightRole){
     const sel = rowsEl.querySelector(`.card[data-jo="${highlightJo}"][data-role="${highlightRole}"]`);
     if(sel) sel.classList.add('just-dropped');
   }
+  renderPrefs();
 }
 
 function makeCard(joNo, roleKey, person, roleLabel, roleClass){
@@ -1656,8 +1818,8 @@ document.getElementById('resetBtn').addEventListener('click', ()=>{
 });
 
 document.getElementById('saveBtn').addEventListener('click', async ()=>{
-  if(unsavedKeys.size === 0 && pendingHistoryTexts.length === 0){
-    showToast('저장할 변경사항이 없습니다');
+  if(unsavedKeys.size === 0 && pendingHistoryTexts.length === 0 && !(prefsDirty && sheetReady())){
+    showToast(prefsDirty ? '희망순위/특이사항은 입력할 때 이 기기에 자동 저장됩니다' : '저장할 변경사항이 없습니다');
     return;
   }
   showToast('저장 중...');
@@ -1669,6 +1831,7 @@ document.getElementById('saveBtn').addEventListener('click', async ()=>{
   if(ok){
     unsavedKeys.clear();
     pendingHistoryTexts = [];
+    if(useSheet) prefsDirty = false;
     render();
     showToast(useSheet ? '구글시트에 저장되었습니다' : '이 기기(브라우저)에 저장되었습니다');
   }
@@ -1788,6 +1951,27 @@ document.getElementById('xlsxBtn').addEventListener('click', async ()=>{
     dataRow.height = 24;
   });
 
+  // ---- 2번째 시트: 교사·헬퍼 희망순위 / 특이사항 ----
+  const ws2 = wb.addWorksheet('교사·헬퍼 희망', {
+    pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      margins: { left:0.5, right:0.5, top:0.6, bottom:0.6, header:0.3, footer:0.3 } },
+  });
+  ws2.columns = [{ width: 14 }, { width: 8 }, { width: 10 }, { width: 10 }, { width: 36 }, { width: 12 }];
+  const t2 = ws2.addRow(['제63기 교사·헬퍼 희망 순위 / 특이사항']);
+  ws2.mergeCells(t2.number, 1, t2.number, 6);
+  styleRow(t2, { bold:true, size:16 });
+  t2.height = 24;
+  ws2.addRow([]);
+  const h2 = ws2.addRow(['이름', '구분', '1순위', '2순위', '특이사항', '현재 배치']);
+  styleRow(h2, { bold:true, fill: FILL_COL_HEADER, border:true });
+  const stageText = n => n ? `${n}단계` : '';
+  prefPeople().forEach(pp=>{
+    const v = prefs[pp.name] || {};
+    const r = ws2.addRow([pp.name, pp.kind, stageText(v.p1), stageText(v.p2), v.note || '', pp.place]);
+    styleRow(r, { bold:false, border:true });
+    r.getCell(5).alignment = { vertical:'middle', horizontal:'left', wrapText:true };
+  });
+
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const url = URL.createObjectURL(blob);
@@ -1871,6 +2055,8 @@ function applyStructure(newCols){
   pendingHistoryTexts.push(historyText);
   showToast(`단계당 스탭 칸을 ${newCols}개로 변경했습니다`);
 }
+
+document.getElementById('prefTable').addEventListener('input', onPrefInput);
 
 render();
 renderPool();
