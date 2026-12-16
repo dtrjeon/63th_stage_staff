@@ -1,6 +1,6 @@
 // 63기 단계별 수업 스탭 구성검토 - 서비스워커
 // 앱 파일을 바꿔 올렸는데 예전 화면이 보이면 아래 버전 숫자를 올리세요.
-const CACHE = 'stage63-v1';
+const CACHE = 'stage63-v2';
 const SHELL = [
   './',
   './index.html',

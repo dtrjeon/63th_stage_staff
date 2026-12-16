@@ -676,7 +676,7 @@
         <label for="structColsInput">열 (단계당 스탭 슬롯 개수)</label>
         <input type="number" id="structColsInput" min="1" max="8" value="4">
       </div>
-      <div class="modal-hint">단계는 1~5단계 총 5개로 고정입니다. 앞 2칸은 "교사1, 교사2", 그 뒤는 "헬퍼1, 헬퍼2…"로 표시됩니다.</div>
+      <div class="modal-hint">단계는 1~5단계 총 5개로 고정입니다. 칸 이름은 "스탭1, 스탭2…"로 표시됩니다.</div>
     </div>
 
     <div class="modal-hint">칸 수가 줄어들면 사라지는 칸의 인원은 자동으로 "미등록 인원"으로 이동합니다. (현재 보고 있는 안에만 적용됩니다)</div>
@@ -802,7 +802,6 @@ const APP_VERSION = "v1.0";
 // 여기서 no = 단계 번호(1~5).
 const STAGE_COUNT = 5;
 const DEFAULT_COLS = 4; // 1단계가 4명이라 기본 4칸
-const TEACHER_COLS = 2; // 앞 2칸은 교사, 나머지는 헬퍼
 
 // 사람 만들기: kind 'T'=교사, 'H'=헬퍼(뒤에 "헬퍼" 표시), 'h'=헬퍼(표시 없음, 이름 자체가 헬퍼1 등), 없으면 일반
 function P(name, kind){
@@ -847,13 +846,12 @@ function roleKeyAt(i){
   if(i === 2) return 'trainee';
   return `trainee${i - 1}`; // trainee2, trainee3, ...
 }
-// 앞 2칸 = 교사, 그 뒤 = 헬퍼
+// 칸 이름은 스탭1, 스탭2, ... (교사/헬퍼 구분은 이름 앞 표시와 카드 색으로)
 function roleLabelAt(i){
-  if(i < TEACHER_COLS) return `교사${i + 1}`;
-  return `헬퍼${i - TEACHER_COLS + 1}`;
+  return `스탭${i + 1}`;
 }
 function roleClassAt(i){
-  return i < TEACHER_COLS ? 'trainer' : 'helper-col';
+  return 'trainer';
 }
 function buildRoleKeys(cols){
   const keys = [];
