@@ -664,8 +664,9 @@
 
   /* ---- 교사·헬퍼 희망순위 / 특이사항 ---- */
   .pref-panel{
-    max-width:720px;
-    margin:0 auto 10px;
+    width:calc(100% - 24px);
+    max-width:696px;
+    margin:16px auto 10px;
     border-radius:var(--radius);
     box-shadow:var(--shadow);
     background:var(--panel);
@@ -848,12 +849,6 @@
   </div>
 </div>
 
-<div class="pref-panel" id="prefPanel">
-  <div class="pool-head">📋 교사·헬퍼 희망 순위 / 특이사항</div>
-  <div class="pref-sub">이름은 등록(배치)된 인원과 미등록 인원에서 자동으로 불러옵니다. 1순위·2순위는 희망 단계를 고르고, 특이사항은 자유롭게 적으세요. 입력하면 이 기기에 자동 저장됩니다.</div>
-  <div id="prefTable"></div>
-</div>
-
 <main id="main">
   <div class="gridwrap" id="tab-63">
     <div class="subtabbar" id="subtabbar">
@@ -873,6 +868,13 @@
     <span><i class="dot h"></i>헬퍼</span>
   </div>
 </footer>
+
+<div class="pref-panel" id="prefPanel">
+  <div class="pool-head">📋 교사·헬퍼 희망 순위 / 특이사항</div>
+  <div class="pref-sub">이름은 등록(배치)된 인원과 미등록 인원에서 자동으로 불러옵니다. 1순위·2순위는 희망 단계를 고르고, 특이사항은 자유롭게 적으세요. 입력하면 이 기기에 자동 저장됩니다.</div>
+  <div id="prefTable"></div>
+</div>
+
 
 <div class="toast" id="toast"></div>
 
