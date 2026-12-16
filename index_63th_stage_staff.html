@@ -739,6 +739,70 @@
   }
   .pref-row select{ text-align:center; text-align-last:center; padding-left:2px; padding-right:2px; }
   .pref-row input[type="text"]{ padding:7px 8px; }
+
+  /* ---- 62기 단계별 수업편성 (펼침/접힘) ---- */
+  .past-panel{
+    width:calc(100% - 24px);
+    max-width:696px;
+    margin:16px auto 10px;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    background:var(--panel);
+    overflow:hidden;
+  }
+  .past-panel summary{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 14px;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .past-panel summary::-webkit-details-marker{ display:none; }
+  .past-panel summary .chev{
+    font-size:11px;
+    color:var(--ink-soft);
+    transition: transform .15s ease;
+  }
+  .past-panel[open] summary .chev{ transform: rotate(180deg); }
+  .past-body{
+    border-top:1px solid var(--line);
+    padding:10px 10px 12px;
+  }
+  .past-table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    font-size:clamp(11px, 3.2vw, 13px);
+  }
+  .past-table th, .past-table td{
+    padding:9px 3px;
+    text-align:center;
+    vertical-align:middle;
+    line-height:1.5;
+    word-break:keep-all;
+  }
+  .past-table thead th{
+    background:var(--ink);
+    color:#fff;
+    font-weight:700;
+    font-size:clamp(10.5px, 3vw, 12.5px);
+  }
+  .past-table thead th small{ display:block; font-weight:600; opacity:0.85; }
+  .past-table th.kind{ width:34px; }
+  .past-table tbody th{
+    font-weight:700;
+    color:var(--ink);
+    background:transparent;
+  }
+  .past-table tbody tr.teacher{ background:#EAF0F8; }
+  .past-table tbody tr.helper{ background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .past-table td span{ display:block; }
 </style>
 </head>
 <body>
@@ -875,6 +939,42 @@
   <div id="prefTable"></div>
 </div>
 
+
+<details class="past-panel" id="past62Panel">
+  <summary><span>📚 62기 단계별 수업편성</span><span class="chev">▾</span></summary>
+  <div class="past-body">
+    <table class="past-table">
+      <thead>
+        <tr>
+          <th class="kind">구분</th>
+          <th>1단계<small>(4)</small></th>
+          <th>2단계<small>(3)</small></th>
+          <th>3단계<small>(3)</small></th>
+          <th>4단계<small>(4)</small></th>
+          <th>5단계<small>(3)</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="teacher">
+          <th scope="row">교사</th>
+          <td><span>교역자,</span><span>반장</span></td>
+          <td><span>전태룡</span><span>최현미</span></td>
+          <td><span>백남</span></td>
+          <td><span>정직희</span><span>유세미</span></td>
+          <td><span>이은희</span><span>이지혜</span></td>
+        </tr>
+        <tr class="helper">
+          <th scope="row">헬퍼</th>
+          <td><span>박선영</span><span>안현주</span></td>
+          <td><span>차복심</span></td>
+          <td><span>장유미</span><span>박찬희</span></td>
+          <td><span>정은진</span><span>계인선</span></td>
+          <td><span>장윤수</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</details>
 
 <div class="toast" id="toast"></div>
 
