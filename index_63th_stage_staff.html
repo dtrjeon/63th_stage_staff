@@ -1329,14 +1329,12 @@ function makeCard(joNo, roleKey, person, roleLabel, roleClass){
 
   if(isVacant){
     el.innerHTML = `
-      <div class="role">${roleLabel}</div>
       <div class="nm vacant-label">공석</div>
     `;
   } else {
     const codeText = codeLabel(person);
     const unsavedClass = unsavedKeys.has(`${joNo}-${roleKey}`) ? ' unsaved' : '';
     el.innerHTML = `
-      <div class="role">${roleLabel}</div>
       <div class="nm${unsavedClass}">${codeText ? `<span class="code">${codeText}</span>` : ''}${person.name}</div>
     `;
   }
