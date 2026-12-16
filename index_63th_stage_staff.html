@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>수주반 63기 단계별 수업 스탭 구성검토</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="63기 스탭구성">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+  :root{
+    --paper:#EEF1F6;
+    --panel:#FFFFFF;
+    --ink:#1B2A4A;
+    --ink-soft:#5A6B8C;
+    --line: #DDE3EE;
+    --gold:#C9A15A;
+    --teal:#3C8577;
+    --rose:#B85C6B;
+    --helper:#8B6BB8;
+    --st1:#2F5C8A;
+    --st2:#3C8577;
+    --st3:#B8813E;
+    --st4:#9C4F63;
+    --st5:#6D5BA8;
+    --radius:12px;
+    --shadow: 0 1px 2px rgba(27,42,74,0.06), 0 6px 20px rgba(27,42,74,0.06);
+  }
+  *{box-sizing:border-box;}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(47,92,138,0.06), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    padding-bottom:80px;
+    overscroll-behavior-y: contain;
+  }
+  header{
+    padding:24px 16px 14px;
+    max-width:720px;
+    margin:0 auto;
+  }
+  h1{
+    font-family:'Noto Serif KR', serif;
+    font-size:21px;
+    font-weight:700;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+  .toolbar{
+    max-width:720px;
+    margin:0 auto 10px;
+    padding:0 16px;
+    display:flex;
+    gap:6px;
+    align-items:center;
+    flex-wrap:nowrap;
+    position:sticky;
+    top:0;
+    z-index:20;
+    padding-top:8px;
+    padding-bottom:8px;
+    background:var(--paper);
+  }
+  .hint{
+    flex:1 1 0;
+    min-width:0;
+    font-size:11px;
+    color:var(--ink-soft);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:8px 8px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .hint b{color:var(--ink);}
+  button.reset{
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:8px 14px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  button.reset:active{ background:var(--line); }
+
+  .icon-btn{
+    width:36px;
+    height:36px;
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    padding:0;
+    color:#1B7A3D;
+  }
+  .icon-btn:active{ background:var(--line); }
+  .icon-btn svg{ width:18px; height:18px; display:block; }
+  .icon-btn.save{ color:var(--teal); }
+  .icon-btn.dup{ color:var(--rose); }
+  .icon-btn.undo{ color:var(--ink-soft); }
+  .icon-btn.load{ color:#B8813E; background:#FFF3E2; border-color:#F0DBA8; }
+
+  .nm.unsaved{
+    color:#1D4ED8;
+    font-weight:800;
+  }
+
+  .dup-panel{
+    max-width:720px;
+    margin:0 auto 10px;
+    padding:12px 14px;
+    border-radius:10px;
+    font-size:12.5px;
+    line-height:1.7;
+  }
+  .dup-panel.ok{
+    background:#EAF6EE;
+    border:1px solid #BFE3CB;
+    color:#2B6B42;
+  }
+  .dup-panel.bad{
+    background:#FBEAEC;
+    border:1px solid #F0C4CA;
+    color:#8A2A34;
+  }
+  .dup-panel b{ font-weight:700; }
+  .dup-panel ul{ margin:6px 0 0; padding-left:18px; }
+
+  .card.dup{
+    box-shadow: 0 0 0 2.5px #C43C4A inset;
+    animation: dupPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes dupPulse{
+    0%,100%{ box-shadow: 0 0 0 2.5px #C43C4A inset; }
+    50%{ box-shadow: 0 0 0 2.5px #F0A1A9 inset; }
+  }
+
+  main{
+    max-width:720px;
+    margin:0 auto;
+    padding:0 12px;
+  }
+
+  .gridwrap{
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    background:var(--panel);
+  }
+
+  .gridhead, .gridrow{
+    display:grid;
+    grid-template-columns: 52px repeat(var(--role-cols, 3), 1fr);
+    gap:6px;
+  }
+  .gridhead{
+    padding:10px 10px 8px;
+    background:#F6F8FB;
+    border-bottom:1px solid var(--line);
+  }
+  .gridhead div{
+    font-size:10.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    text-align:center;
+    letter-spacing:0.01em;
+  }
+  .gridhead div:first-child{ text-align:left; padding-left:2px;}
+
+  .gridrow{
+    padding:8px 10px;
+    align-items:stretch;
+    border-bottom:1px solid var(--line);
+  }
+  .gridrow:last-child{ border-bottom:none; }
+
+  .jo-tag{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:15px;
+    color:#fff;
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select:none;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .jo-tag:active{ transform: scale(0.94); }
+  .jo-tag.jo-selected{
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent, #2563eb);
+    transform: scale(1.05);
+  }
+  .jo-tag .g{
+    font-size:10px;
+    font-weight:600;
+    opacity:0.9;
+    font-family:'Noto Sans KR', sans-serif;
+    margin-top:1px;
+  }
+  .jo-tag.s1{ background:var(--st1); }
+  .jo-tag.s2{ background:var(--st2); }
+  .jo-tag.s3{ background:var(--st3); }
+  .jo-tag.s4{ background:var(--st4); }
+  .jo-tag.s5{ background:var(--st5); }
+
+  .card{
+    border-radius:10px;
+    padding:8px 8px;
+    border:1.5px solid transparent;
+    cursor:grab;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+    transition: box-shadow .12s ease, transform .15s ease;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    min-height:44px;
+  }
+  .role{
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:0.01em;
+    margin-bottom:2px;
+    opacity:0.75;
+  }
+  .code{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    font-weight:700;
+    opacity:0.7;
+    margin-right:3px;
+  }
+  .nm{
+    font-size:13px;
+    font-weight:600;
+    line-height:1.25;
+  }
+  .card.leader{ background:#FBF3E3; border-color:#EBD9AF; }
+  .card.leader .role{ color:var(--gold); }
+  .card.trainer{ background:#E9F4F1; border-color:#BFDFD8; }
+  .card.trainer .role{ color:var(--teal); }
+  .card.trainee{ background:#F8ECEE; border-color:#E7C7CC; }
+  .card.trainee .role{ color:var(--rose); }
+  .card.helper-code{ background:#F1EBF7; border-color:#D9C8EA; }
+  .card.helper-code .role{ color:var(--helper); }
+  .card.helper-col{ background:#F1EBF7; border-color:#D9C8EA; }
+  .card.helper-col .role{ color:var(--helper); }
+
+  .card.pending{
+    transform: scale(1.04);
+    box-shadow: 0 4px 14px rgba(27,42,74,0.18);
+  }
+  .card.dragging{
+    opacity:0.25;
+  }
+  .card.drop-target{
+    box-shadow: 0 0 0 3px var(--ink) inset;
+    background:#fff;
+  }
+  .card.just-dropped{
+    animation: pop .32s ease;
+  }
+  .card.card-selected{
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px #2563eb;
+    transform: scale(1.03);
+    z-index: 2;
+  }
+  @keyframes pop{
+    0%{ transform:scale(1.08); }
+    100%{ transform:scale(1); }
+  }
+  .ghost-card{
+    position:fixed;
+    z-index:999;
+    pointer-events:none;
+    border-radius:10px;
+    padding:8px 8px;
+    box-shadow: 0 12px 28px rgba(27,42,74,0.35);
+    transform: translate(-50%, -50%) scale(1.08) rotate(-2deg);
+    width:96px;
+    opacity:0.98;
+  }
+
+  footer{
+    max-width:720px;
+    margin:18px auto 0;
+    padding:0 20px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+  .legend{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
+  .legend span{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .dot{
+    width:9px;height:9px;border-radius:50%;
+    display:inline-block;
+  }
+  .dot.g{background:var(--gold);}
+  .dot.t{background:var(--teal);}
+  .dot.s{background:var(--rose);}
+  .dot.h{background:var(--helper);}
+
+  .history-panel{
+    max-width:720px;
+    margin:0 auto 10px;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    background:var(--panel);
+    overflow:hidden;
+  }
+  .history-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .history-head .title{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .history-head .chev{
+    font-size:11px;
+    color:var(--ink-soft);
+    transition: transform .15s ease;
+  }
+  .history-panel.open .chev{ transform: rotate(180deg); }
+  .history-list{
+    display:none;
+    max-height:260px;
+    overflow-y:auto;
+    border-top:1px solid var(--line);
+  }
+  .history-panel.open .history-list{ display:block; }
+  .history-item{
+    padding:8px 14px;
+    font-size:12px;
+    line-height:1.5;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+  }
+  .history-item:last-child{ border-bottom:none; }
+  .history-item .t{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    margin-bottom:1px;
+  }
+  .history-empty{
+    padding:14px;
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  .toast{
+    position:fixed;
+    left:50%; bottom:24px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    font-size:13px;
+    padding:10px 18px;
+    border-radius:999px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .2s ease, transform .2s ease;
+    box-shadow:0 8px 24px rgba(27,42,74,0.3);
+    white-space:nowrap;
+    z-index:200;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .pool-panel{
+    max-width:720px;
+    margin:0 auto 10px;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    background:var(--panel);
+    padding:12px 14px;
+  }
+  .pool-head{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:8px;
+    line-height:1.5;
+  }
+  .pool-form{
+    display:flex;
+    gap:6px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .pool-form input[type="text"]{
+    flex:1;
+    min-width:100px;
+    font-family:inherit;
+    font-size:13px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .pool-form select{
+    font-family:inherit;
+    font-size:13px;
+    padding:8px 8px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .pool-form button{ flex:0 0 auto; }
+  .pool-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .pool-empty{
+    font-size:12px;
+    color:var(--ink-soft);
+    padding:6px 2px;
+  }
+  .card.pool-card{
+    background:#FFF7E8;
+    border-color:#F0DBA8;
+    flex:0 0 auto;
+    min-width:96px;
+    padding-right:22px;
+    position:relative;
+  }
+  .card.pool-card .role{ color:#B8813E; }
+  .pool-del{
+    position:absolute;
+    top:4px;
+    right:4px;
+    width:18px;
+    height:18px;
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:12px;
+    cursor:pointer;
+    padding:0;
+    line-height:1;
+  }
+  .pool-del:active{ color:#C43C4A; }
+
+  .pool-panel{ transition: box-shadow .15s ease; }
+  .pool-panel.pool-drop-target{
+    box-shadow: 0 0 0 2.5px var(--gold) inset, var(--shadow);
+  }
+
+  .card.vacant{
+    background:#F4F5F8;
+    border:1.5px dashed var(--line);
+    cursor:default;
+  }
+  .card.vacant .role{ color:var(--ink-soft); opacity:0.6; }
+  .vacant-label{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+
+  .subtabbar{
+    display:flex;
+    gap:6px;
+    padding:10px 10px 8px;
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+  }
+  .subtab{
+    flex:1;
+    font-family:inherit;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:#F6F8FB;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:6px 6px;
+    cursor:pointer;
+  }
+  .subtab.active{
+    color:#fff;
+    background:var(--st1);
+    border-color:var(--st1);
+  }
+  .subtab.copy-plan{
+    flex:0 0 auto;
+    color:#B8813E;
+    background:#FFF3E2;
+    border-color:#F0DBA8;
+    font-weight:700;
+    white-space:nowrap;
+    padding:6px 10px;
+  }
+  .subtab.copy-plan:active{ background:#F0DBA8; }
+
+  .settings-btn{
+    position:fixed;
+    top:26px;
+    right:14px;
+    z-index:50;
+    color:var(--ink-soft);
+  }
+
+  .app-version{
+    position:fixed;
+    top:6px;
+    right:14px;
+    z-index:50;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px;
+    font-weight:700;
+    color:var(--ink-soft);
+    opacity:0.7;
+    letter-spacing:0.02em;
+    pointer-events:none;
+  }
+
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(27,42,74,0.45);
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .modal-overlay.hidden{ display:none; }
+  .modal-panel{
+    background:var(--panel);
+    border-radius:var(--radius);
+    box-shadow:0 20px 60px rgba(27,42,74,0.35);
+    max-width:360px;
+    width:100%;
+    max-height:88vh;
+    overflow-y:auto;
+    padding:18px;
+  }
+  .modal-title{
+    font-family:'Noto Serif KR', serif;
+    font-size:16px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .modal-section{
+    margin-bottom:16px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .modal-section:last-of-type{ border-bottom:none; }
+  .modal-label{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:10px;
+  }
+  .modal-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .modal-row label{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex:1;
+  }
+  .modal-row input[type="number"]{
+    width:70px;
+    font-family:inherit;
+    font-size:13px;
+    padding:7px 8px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    color:var(--ink);
+    text-align:center;
+  }
+  .modal-hint{
+    font-size:11px;
+    color:var(--ink-soft);
+    line-height:1.6;
+    margin-top:6px;
+  }
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:4px;
+  }
+  .modal-actions .primary{
+    color:#fff;
+    background:var(--ink);
+    border-color:var(--ink);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-version" id="appVersion">v1.0</div>
+<button class="icon-btn settings-btn" id="settingsBtn" title="설정" aria-label="설정">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M19.4 13.2a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V19a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 17.35a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.65 13.2 1.7 1.7 0 0 0 3.09 12.16H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 7a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 2.65 1.7 1.7 0 0 0 10.03 1.09V1a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 2.65a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.35 7a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<div class="modal-overlay hidden" id="settingsOverlay">
+  <div class="modal-panel">
+    <div class="modal-title">⚙️ 설정</div>
+
+    <div class="modal-section">
+      <div class="modal-label">단계별 스탭 칸 수</div>
+      <div class="modal-row">
+        <label for="structColsInput">열 (단계당 스탭 슬롯 개수)</label>
+        <input type="number" id="structColsInput" min="1" max="8" value="4">
+      </div>
+      <div class="modal-hint">단계는 1~5단계 총 5개로 고정입니다. 앞 2칸은 "교사1, 교사2", 그 뒤는 "헬퍼1, 헬퍼2…"로 표시됩니다.</div>
+    </div>
+
+    <div class="modal-hint">칸 수가 줄어들면 사라지는 칸의 인원은 자동으로 "미등록 인원"으로 이동합니다. (현재 보고 있는 안에만 적용됩니다)</div>
+
+    <div class="modal-actions">
+      <button class="reset" id="settingsCancelBtn">닫기</button>
+      <button class="reset primary" id="settingsApplyBtn">적용</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <h1>수주반 63기 단계별 수업 스탭 구성검토</h1>
+  <div class="sub">카드를 <b>0.3초쯤 눌러 살짝 커지면</b> 잡힌 것입니다. 그대로 끌어 다른 카드 위에 놓으면 자리가 바뀝니다. 살짝 누르지 않고 바로 위아래로 밀면 화면 스크롤만 됩니다.</div>
+</header>
+
+<div class="toolbar">
+  <div class="hint" id="hintbar">카드를 끌거나, 눌러서 선택 후 이동할 칸을 눌러도 됩니다. (단계 번호를 누르면 단계 전체 이동)</div>
+  <button class="icon-btn save" id="saveBtn" title="저장하기" aria-label="저장하기">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 4.5C5 3.67157 5.67157 3 6.5 3H15.5L20 7.5V19.5C20 20.3284 19.3284 21 18.5 21H6.5C5.67157 21 5 20.3284 5 19.5V4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M8 3.5V8H15V3.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="7.5" y="12.5" width="9" height="6" rx="0.6" stroke="currentColor" stroke-width="1.8"/>
+    </svg>
+  </button>
+  <button class="icon-btn dup" id="dupBtn" title="중복 배치 체크" aria-label="중복 배치 체크">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="12" height="12" rx="2.3" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8.5 16V18.2C8.5 19.1941 9.30589 20 10.3 20H18.2C19.1941 20 20 19.1941 20 18.2V10.3C20 9.30589 19.1941 8.5 18.2 8.5H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M7 10L9 12L13 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="xlsxBtn" title="엑셀로 저장" aria-label="엑셀로 저장">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="3" width="18" height="18" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M3 9H21" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M9 9V21" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M15 9V21" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M3 15H21" stroke="currentColor" stroke-width="1.8"/>
+    </svg>
+  </button>
+  <button class="icon-btn load" id="loadBtn" title="구글시트에서 불러오기" aria-label="구글시트에서 불러오기">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12C4 7.58172 7.58172 4 12 4C14.5264 4 16.7793 5.1743 18.2454 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14.5 3.5L18.5 7L14.5 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button class="icon-btn undo" id="resetBtn" title="처음 배치로 되돌리기" aria-label="처음 배치로 되돌리기">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 10C5.35 6.4 8.6 4 12.4 4C17.2 4 21 7.8 21 12.4C21 17 17.2 20.8 12.4 20.8C8.6 20.8 5.3 18.3 4.2 14.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M4 4.5V10H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+
+<div id="dupPanel" class="dup-panel" style="display:none;"></div>
+
+<div class="pool-panel" id="poolPanel">
+  <div class="pool-head">🆕 미등록 인원 — 등록한 카드를 단계 자리에 끌어놓으면 배치되고, 단계에 있는 카드를 이 패널 위로 끌어놓으면 미배치로 이동합니다.</div>
+  <div class="pool-form">
+    <input type="text" id="poolNameInput" placeholder="이름">
+    <select id="poolLvlSelect">
+      <option value="T">교사</option>
+      <option value="1">1단계</option>
+      <option value="2">2단계</option>
+      <option value="3">3단계</option>
+      <option value="4">4단계</option>
+      <option value="5">5단계</option>
+      <option value="H">헬퍼</option>
+    </select>
+    <button class="reset" id="poolAddBtn">등록</button>
+  </div>
+  <div class="pool-list" id="poolList">
+    <div class="pool-empty">등록된 미배치 인원이 없습니다.</div>
+  </div>
+</div>
+
+<div class="history-panel" id="historyPanel">
+  <div class="history-head" id="historyHead">
+    <span class="title">📝 변경이력</span>
+    <span class="chev">▾</span>
+  </div>
+  <div class="history-list" id="historyList">
+    <div class="history-empty">아직 변경 기록이 없습니다.</div>
+  </div>
+</div>
+
+<main id="main">
+  <div class="gridwrap" id="tab-63">
+    <div class="subtabbar" id="subtabbar">
+      <button class="subtab active" data-plan="1">1안</button>
+      <button class="subtab" data-plan="2">2안</button>
+      <button class="subtab copy-plan" id="copyPlanBtn" title="1안 전체를 2안으로 복사해서 저장">1안→2안 복사</button>
+    </div>
+    <div class="gridhead" id="gridHead"></div>
+    <div id="rows"></div>
+  </div>
+</main>
+
+<footer>
+  <div><b>단계 표기</b>: 이름 앞의 "교사/헬퍼"는 구분 표시, 숫자(1~5)는 그 사람의 단계입니다.</div>
+  <div class="legend">
+    <span><i class="dot t"></i>교사</span>
+    <span><i class="dot h"></i>헬퍼</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- 앱 버전(이 숫자만 바꾸면 우측 상단 표시도 함께 바뀐다) ----
+const APP_VERSION = "v1.0";
+(function(){
+  const el = document.getElementById('appVersion');
+  if(el){
+    el.textContent = APP_VERSION;
+    el.title = `63기 단계별 수업 스탭 구성검토 ${APP_VERSION}`;
+  }
+})();
+
+// ---- 데이터: 단계(1~5, 5행 고정) ----
+// 시트 호환을 위해 내부 필드명(no/jo/group/role)은 기존 조편성 앱과 같게 유지한다.
+// 여기서 no = 단계 번호(1~5).
+const STAGE_COUNT = 5;
+const DEFAULT_COLS = 4; // 1단계가 4명이라 기본 4칸
+const TEACHER_COLS = 2; // 앞 2칸은 교사, 나머지는 헬퍼
+
+// 사람 만들기: kind 'T'=교사, 'H'=헬퍼(뒤에 "헬퍼" 표시), 'h'=헬퍼(표시 없음, 이름 자체가 헬퍼1 등), 없으면 일반
+function P(name, kind){
+  if(kind === 'T') return { code:'교사', lvl:'', name };
+  if(kind === 'H') return { code:'헬퍼', lvl:'H', name };
+  if(kind === 'h') return { code:'', lvl:'H', name };
+  return { code:'', lvl:'', name };
+}
+
+// 초기설정: 1·2번째 칸 = 교사, 3·4번째 칸 = 헬퍼
+const INITIAL_LAYOUT = [
+  [ P('목사님'), P('반장'), P('헬퍼1','h'), P('헬퍼2','h') ],   // 1단계
+  [ P('전태룡','T'), P('최현미','T') ],                           // 2단계
+  [ P('이지혜','T'), null, P('박찬희','H') ],                     // 3단계
+  [ P('유세미','T'), P('백남','T') ],                             // 4단계
+  [ P('이은희','T'), null, P('장윤수','H') ],                     // 5단계
+];
+const INITIAL_POOL = [
+  P('정직희','T'), P('안현주','H'), P('계인선','H'), P('박선영','H'), P('차복심','H'),
+];
+function makeInitialPool(){
+  return INITIAL_POOL.map((p, i)=> ({ id: i + 1, code: p.code, lvl: p.lvl, name: p.name }));
+}
+
+const initialData = Array.from({ length: STAGE_COUNT }, (_, i)=> {
+  const row = { no: i + 1, group: `${i + 1}단계` };
+  buildRoleKeys(DEFAULT_COLS).forEach((k, c)=>{
+    const src = INITIAL_LAYOUT[i] && INITIAL_LAYOUT[i][c];
+    row[k] = src ? { code: src.code, lvl: src.lvl, name: src.name } : { code:'', lvl:'', name:'' };
+  });
+  return row;
+});
+
+let data = JSON.parse(JSON.stringify(initialData));
+
+let roleKeys = buildRoleKeys(DEFAULT_COLS);
+let ROLE_LABEL = buildRoleLabelMap(roleKeys);
+
+function roleKeyAt(i){
+  if(i === 0) return 'leader';
+  if(i === 1) return 'trainer';
+  if(i === 2) return 'trainee';
+  return `trainee${i - 1}`; // trainee2, trainee3, ...
+}
+// 앞 2칸 = 교사, 그 뒤 = 헬퍼
+function roleLabelAt(i){
+  if(i < TEACHER_COLS) return `교사${i + 1}`;
+  return `헬퍼${i - TEACHER_COLS + 1}`;
+}
+function roleClassAt(i){
+  return i < TEACHER_COLS ? 'trainer' : 'helper-col';
+}
+function buildRoleKeys(cols){
+  const keys = [];
+  for(let i=0;i<cols;i++) keys.push(roleKeyAt(i));
+  return keys;
+}
+function buildRoleLabelMap(keys){
+  const map = {};
+  keys.forEach((k,i)=> map[k] = roleLabelAt(i));
+  return map;
+}
+function defaultRoleLabel(){ return buildRoleLabelMap(buildRoleKeys(DEFAULT_COLS)); }
+
+// ---- 중복 배치 체크: 같은 사람이 두 칸 이상에 들어가 있으면 표시 ----
+function runDuplicateCheck(){
+  document.querySelectorAll('.card.dup').forEach(c=> c.classList.remove('dup'));
+
+  const seen = {}; // name -> [{jo, role}]
+  let vacant = 0;
+  data.forEach(j=>{
+    roleKeys.forEach(k=>{
+      const p = j[k];
+      const name = p && p.name ? String(p.name).trim() : '';
+      if(!name){ vacant++; return; }
+      if(!seen[name]) seen[name] = [];
+      seen[name].push({ jo: j.no, role: k });
+    });
+  });
+
+  const dups = Object.entries(seen).filter(([, spots])=> spots.length > 1);
+
+  const panel = document.getElementById('dupPanel');
+  panel.style.display = '';
+
+  if(dups.length === 0){
+    panel.className = 'dup-panel ok';
+    panel.innerHTML = `<b>✅ 중복 배치 없음</b> — 한 사람이 두 칸에 들어간 경우가 없습니다. (공석 ${vacant}칸)`;
+    showToast('중복 없음');
+    return;
+  }
+
+  panel.className = 'dup-panel bad';
+  const items = dups.map(([name, spots])=>{
+    spots.forEach(s=>{
+      const el = rowsEl.querySelector(`.card[data-jo="${s.jo}"][data-role="${s.role}"]`);
+      if(el) el.classList.add('dup');
+    });
+    const where = spots.map(s=> `${s.jo}단계 ${ROLE_LABEL[s.role]}`).join(', ');
+    return `<li><b>${name}</b> → ${where}</li>`;
+  }).join('');
+  panel.innerHTML = `<b>⚠️ 중복 배치 ${dups.length}명 발견</b><ul>${items}</ul>`;
+  showToast(`중복 ${dups.length}명 발견`);
+}
+
+// ---- 구글시트 연동 ----
+// 63기용으로 새로 배포한 Apps Script 웹 앱 URL을 여기에 붙여넣으세요.
+// (62기 조편성 앱의 URL을 그대로 쓰면 62기 시트가 덮어써지므로, 반드시 63기용 시트/배포 URL을 쓰세요.)
+const SHEET_WEBHOOK_URL = "";
+
+function sheetReady(){
+  return !!SHEET_WEBHOOK_URL && !SHEET_WEBHOOK_URL.includes('여기에');
+}
+
+// ---- 구글시트가 없을 때: 이 기기(브라우저)에 저장 ----
+const LOCAL_KEY = 'stage63_plans_v1';
+
+function saveLocal(planKey, d, rk, pool, hist){
+  try{
+    const all = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+    all[planKey] = {
+      data: d,
+      roleKeys: rk,
+      pool: (pool || []).map(p=> ({ code:p.code, lvl:p.lvl, name:p.name })),
+      history: hist || [],
+    };
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
+    return true;
+  }catch(err){
+    showToast('이 기기에 저장하지 못했습니다');
+    return false;
+  }
+}
+
+function loadLocal(silent){
+  try{
+    const all = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+    const st = all[activePlan];
+    if(!st || !Array.isArray(st.data)){
+      if(!silent) showToast('이 기기에 저장된 내용이 없습니다');
+      return;
+    }
+    roleKeys = st.roleKeys;
+    ROLE_LABEL = buildRoleLabelMap(roleKeys);
+    data = st.data;
+    unregisteredPeople = (st.pool || []).map(p=> ({ id: poolIdCounter++, code: p.code, lvl: String(p.lvl), name: p.name }));
+    historyLog = st.history || [];
+    unsavedKeys.clear();
+    render();
+    renderPool();
+    renderHistory();
+    if(!silent) showToast('이 기기에 저장된 내용을 불러왔습니다');
+  }catch(err){
+    if(!silent) showToast('불러오기 실패');
+  }
+}
+
+function dataToRows(d, rKeys){
+  d = d || data;
+  rKeys = rKeys || roleKeys;
+  const rows = [];
+  d.forEach(j=>{
+    rKeys.forEach(key=>{
+      const p = j[key] || emptySlot();
+      rows.push({ jo: j.no, group: j.group, role: key, code: p.code, lvl: p.lvl, name: p.name });
+    });
+  });
+  return rows;
+}
+
+// 미등록 인원(대기 풀)도 시트에 함께 저장하기 위해 role:"pool" 행으로 변환한다.
+function poolToRows(pool){
+  return (pool || []).map(p=> ({ jo:'', group:'', role:'pool', code:p.code, lvl:p.lvl, name:p.name }));
+}
+
+function rowsToData(rows){
+  const map = {};
+  rows.forEach(r=>{
+    const jo = Number(r.jo);
+    if(!map[jo]) map[jo] = { no: jo, group: r.group || `${jo}단계` };
+    map[jo][r.role] = { code: r.code, lvl: String(r.lvl), name: r.name };
+  });
+  return Object.values(map).sort((a,b)=> a.no - b.no);
+}
+
+function deriveRoleKeysFromRows(rows){
+  const present = new Set(rows.map(r=> r.role));
+  const known = ['leader','trainer','trainee'];
+  const extra = [...present].filter(k=> !known.includes(k)).sort((a,b)=>{
+    const na = parseInt(String(a).replace('trainee',''), 10) || 0;
+    const nb = parseInt(String(b).replace('trainee',''), 10) || 0;
+    return na - nb;
+  });
+  return known.filter(k=> present.has(k)).concat(extra);
+}
+
+async function loadFromSheet(silent){
+  if(!sheetReady()){
+    loadLocal(silent);
+    return;
+  }
+  try{
+    hintbar.textContent = '구글시트에서 불러오는 중...';
+    const url = `${SHEET_WEBHOOK_URL}${SHEET_WEBHOOK_URL.includes('?') ? '&' : '?'}plan=${encodeURIComponent(activePlan)}&_ts=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if(json.ok && Array.isArray(json.rows) && json.rows.length > 0){
+      const gridRows = json.rows.filter(r=> r.role !== 'pool');
+      const poolRows = json.rows.filter(r=> r.role === 'pool');
+      roleKeys = deriveRoleKeysFromRows(gridRows);
+      ROLE_LABEL = buildRoleLabelMap(roleKeys);
+      data = rowsToData(gridRows);
+      unregisteredPeople = poolRows
+        .filter(r=> r.name)
+        .map(r=> ({ id: poolIdCounter++, code: r.code, lvl: String(r.lvl), name: r.name }));
+      unsavedKeys.clear();
+      render();
+      renderPool();
+      showToast('구글시트에서 불러왔습니다');
+    }
+    // 전화번호(명단) — 엑셀 저장 시 사용.
+    if(Array.isArray(json.roster)){
+      rosterByName = {};
+      json.roster.forEach(p=>{ if(p.name) rosterByName[String(p.name).trim()] = { phone: p.phone }; });
+    }
+    if(json.ok && Array.isArray(json.history)){
+      historyLog = json.history;
+      renderHistory();
+    }
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+  }catch(err){
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+    showToast('시트 불러오기 실패 (기본값 사용)');
+  }
+}
+
+// historyText를 함께 보내면 변경이력 시트에도 한 줄 자동 기록된다.
+// planOverride/dataOverride/roleKeysOverride/poolOverride를 넘기면 현재 보고 있는 안이 아닌
+// 다른 안(예: 2안)에 저장할 수 있다 (1안→2안 복사 기능에서 사용).
+async function saveToSheet(historyText, planOverride, dataOverride, roleKeysOverride, poolOverride){
+  if(!sheetReady()) return false;
+  const plan = planOverride || activePlan;
+  const rows = dataToRows(dataOverride || data, roleKeysOverride || roleKeys)
+    .concat(poolToRows(poolOverride !== undefined ? poolOverride : unregisteredPeople));
+  try{
+    const res = await fetch(SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' }, // preflight(OPTIONS) 회피용
+      body: JSON.stringify({ plan, rows, historyText: historyText || undefined }),
+    });
+    const json = await res.json().catch(()=>null);
+    if(json && json.ok && Array.isArray(json.history) && plan === activePlan){
+      historyLog = json.history; // 서버 기록으로 동기화(시간 포함)
+      renderHistory();
+    }
+    return true;
+  }catch(err){
+    showToast('시트 저장 실패 (네트워크 확인 필요)');
+    return false;
+  }
+}
+
+const rowsEl = document.getElementById('rows');
+const toast = document.getElementById('toast');
+const hintbar = document.getElementById('hintbar');
+
+// ---- 롱프레스 + 드래그 상태 ----
+const LONGPRESS_MS = 300;
+const MOVE_CANCEL_PX = 9;
+
+let pending = null;
+let drag = null;
+let currentDropEl = null;
+let poolDropActive = false;
+const poolPanelEl = document.getElementById('poolPanel');
+let unsavedKeys = new Set(); // "단계-role" 형태, 아직 시트에 저장되지 않은 칸
+let pendingHistoryTexts = []; // 저장 버튼을 누르기 전까지 쌓인 변경이력
+let selectedJoForGroupMove = null; // 단계 번호 탭으로 단계 전체 이동할 때 첫 번째로 선택한 단계
+let selectedCardForMove = null; // 카드 탭으로 선택→탭으로 배치할 때 { source, el }
+
+// ---- 63기 1안/2안 (복수 시안) ----
+let activePlan = '1';
+const plans = {}; // planKey -> 스냅샷 상태
+
+function snapshotWorkingState(){
+  return { data, unsavedKeys, historyLog, unregisteredPeople, selectedJoForGroupMove, pendingHistoryTexts, roleKeys, roleLabel: ROLE_LABEL };
+}
+function loadWorkingState(state){
+  data = state.data;
+  unsavedKeys = state.unsavedKeys;
+  historyLog = state.historyLog;
+  unregisteredPeople = state.unregisteredPeople;
+  selectedJoForGroupMove = state.selectedJoForGroupMove;
+  pendingHistoryTexts = state.pendingHistoryTexts;
+  roleKeys = state.roleKeys;
+  ROLE_LABEL = state.roleLabel;
+}
+function defaultPlanState(){
+  return {
+    data: JSON.parse(JSON.stringify(initialData)),
+    unsavedKeys: new Set(),
+    historyLog: [],
+    unregisteredPeople: makeInitialPool(),
+    selectedJoForGroupMove: null,
+    pendingHistoryTexts: [],
+    roleKeys: buildRoleKeys(DEFAULT_COLS),
+    roleLabel: defaultRoleLabel(),
+  };
+}
+
+function switchPlan(newPlan){
+  if(newPlan === activePlan) return;
+  plans[activePlan] = snapshotWorkingState();
+  activePlan = newPlan;
+  loadWorkingState(plans[activePlan] || defaultPlanState());
+  selectedCardForMove = null;
+
+  document.querySelectorAll('.subtab').forEach(b=> b.classList.toggle('active', b.dataset.plan === activePlan));
+  document.getElementById('dupPanel').style.display = 'none';
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+
+  render();
+  renderPool();
+  renderHistory();
+  loadFromSheet(true);
+}
+
+document.querySelectorAll('.subtab').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchPlan(btn.dataset.plan));
+});
+
+// ---- 미등록 인원 풀 ----
+let unregisteredPeople = makeInitialPool(); // [{id, code, lvl, name}, ...]
+// 전화번호 명단(이름→{phone}). 구글시트에서 직접 입력·관리하고, 앱은 불러오기만 한다. 엑셀 저장에 사용.
+let rosterByName = {};
+let poolIdCounter = 100;
+const poolListEl = document.getElementById('poolList');
+
+function codeLabel(p){
+  if(!p) return '';
+  if(p.code) return p.code;
+  return (p.lvl && p.lvl !== 'H') ? `${p.lvl})` : '';
+}
+
+function renderPool(){
+  if(unregisteredPeople.length === 0){
+    poolListEl.innerHTML = '<div class="pool-empty">등록된 미배치 인원이 없습니다.</div>';
+    return;
+  }
+  poolListEl.innerHTML = '';
+  unregisteredPeople.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'card pool-card';
+    const codeText = codeLabel(p);
+    el.innerHTML = `
+      <div class="role">미배치</div>
+      <div class="nm">${codeText ? `<span class="code">${codeText}</span>` : ''}${p.name}</div>
+      <button type="button" class="pool-del" aria-label="삭제">✕</button>
+    `;
+    el.addEventListener('pointerdown', (e)=>{
+      if(e.target.closest('.pool-del')) return;
+      onPointerDown(e, { type:'pool', id: p.id }, el);
+    });
+    el.querySelector('.pool-del').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      unregisteredPeople = unregisteredPeople.filter(x=> x.id !== p.id);
+      renderPool();
+      showToast(`${p.name}을(를) 미등록 목록에서 삭제했습니다`);
+    });
+    poolListEl.appendChild(el);
+  });
+}
+
+document.getElementById('poolAddBtn').addEventListener('click', ()=>{
+  const nameInput = document.getElementById('poolNameInput');
+  const lvlSelect = document.getElementById('poolLvlSelect');
+  const name = nameInput.value.trim();
+  if(!name){ showToast('이름을 입력하세요'); return; }
+  const lvl = lvlSelect.value;
+  const id = poolIdCounter++;
+  let code = '', lvlStore = lvl;
+  if(lvl === 'H'){ code = '헬퍼'; }
+  else if(lvl === 'T'){ code = '교사'; lvlStore = ''; }
+  unregisteredPeople.push({ id, code, lvl: lvlStore, name });
+  nameInput.value = '';
+  nameInput.focus();
+  renderPool();
+  addHistoryLocal(`신규 인원 등록: ${name} (${lvl === 'H' ? '헬퍼' : lvl === 'T' ? '교사' : lvl + '단계'}) — 미배치 대기`);
+  showToast(`${name} 미등록 인원으로 추가되었습니다`);
+});
+
+document.getElementById('poolNameInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('poolAddBtn').click();
+});
+
+function onJoTagClick(joNo, tagEl){
+  if(selectedJoForGroupMove === null){
+    selectedJoForGroupMove = joNo;
+    render();
+    hintbar.textContent = `${joNo}단계를 이동할 위치의 단계 번호를 눌러주세요. (같은 번호를 다시 누르면 취소)`;
+    return;
+  }
+  if(selectedJoForGroupMove === joNo){
+    selectedJoForGroupMove = null;
+    render();
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+    return;
+  }
+  const sourceJo = selectedJoForGroupMove;
+  const targetJo = joNo;
+  selectedJoForGroupMove = null;
+  swapWholeGroups(sourceJo, targetJo);
+}
+
+function swapWholeGroups(sourceJo, targetJo){
+  const rowA = findRow(sourceJo);
+  const rowB = findRow(targetJo);
+  const roles = roleKeys;
+
+  const namesA = roles.map(r=> rowA[r].name).join('/');
+  const namesB = roles.map(r=> rowB[r].name).join('/');
+
+  roles.forEach(r=>{
+    const tmp = rowA[r];
+    rowA[r] = rowB[r];
+    rowB[r] = tmp;
+    unsavedKeys.add(`${sourceJo}-${r}`);
+    unsavedKeys.add(`${targetJo}-${r}`);
+  });
+
+  showToast(`${sourceJo}단계 ↔ ${targetJo}단계 전체 이동 완료`);
+  render();
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+  document.getElementById('dupPanel').style.display = 'none';
+
+  const historyText = `${sourceJo}단계(${namesA}) ↔ ${targetJo}단계(${namesB}) 단계 전체 이동`;
+  addHistoryLocal(historyText);
+  pendingHistoryTexts.push(historyText);
+}
+
+// ---- 변경이력 ----
+const historyPanel = document.getElementById('historyPanel');
+const historyHead = document.getElementById('historyHead');
+const historyListEl = document.getElementById('historyList');
+let historyLog = []; // [{time, text}, ...] 최신순
+const HISTORY_LIMIT = 50;
+
+function renderHistory(){
+  if(historyLog.length === 0){
+    historyListEl.innerHTML = '<div class="history-empty">아직 변경 기록이 없습니다.</div>';
+    return;
+  }
+  historyListEl.innerHTML = historyLog.map(h=>
+    `<div class="history-item"><span class="t">${h.time}</span>${h.text}</div>`
+  ).join('');
+}
+
+function addHistoryLocal(text){
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const time = `${pad(now.getMonth()+1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  historyLog.unshift({ time, text });
+  if(historyLog.length > HISTORY_LIMIT) historyLog.length = HISTORY_LIMIT;
+  renderHistory();
+}
+
+historyHead.addEventListener('click', ()=>{
+  historyPanel.classList.toggle('open');
+});
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toast.classList.remove('show'), 1800);
+}
+
+function findRow(joNo){ return data.find(j => j.no === joNo); }
+function findSlot(joNo, role){ return findRow(joNo)[role]; }
+function setSlot(joNo, role, person){ findRow(joNo)[role] = person; }
+
+function applyGridColumns(){
+  document.getElementById('tab-63').style.setProperty('--role-cols', roleKeys.length);
+}
+function renderGridHead(){
+  const head = document.getElementById('gridHead');
+  head.innerHTML = `<div>단계</div>` + roleKeys.map(k=> `<div>${ROLE_LABEL[k]}</div>`).join('');
+}
+
+function render(highlightJo, highlightRole){
+  applyGridColumns();
+  renderGridHead();
+
+  rowsEl.innerHTML = '';
+  data.forEach(j=>{
+    const row = document.createElement('div');
+    row.className = 'gridrow';
+
+    const tag = document.createElement('div');
+    const colorIdx = ((j.no - 1) % 5) + 1;
+    tag.className = `jo-tag s${colorIdx}${selectedJoForGroupMove === j.no ? ' jo-selected' : ''}`;
+    tag.innerHTML = `${j.no}<span class="g">단계</span>`;
+    tag.addEventListener('click', ()=> onJoTagClick(j.no, tag));
+    row.appendChild(tag);
+
+    roleKeys.forEach((key, idx)=>{
+      row.appendChild(makeCard(j.no, key, j[key] || emptySlot(), ROLE_LABEL[key], roleClassAt(idx)));
+    });
+
+    rowsEl.appendChild(row);
+  });
+
+  if(highlightJo !== undefined){
+    const sel = rowsEl.querySelector(`.card[data-jo="${highlightJo}"][data-role="${highlightRole}"]`);
+    if(sel) sel.classList.add('just-dropped');
+  }
+}
+
+function makeCard(joNo, roleKey, person, roleLabel, roleClass){
+  const el = document.createElement('div');
+  const isVacant = !person.name;
+  const isHelper = person.lvl === 'H';
+  el.className = `card ${roleClass}${isHelper ? ' helper-code' : ''}${isVacant ? ' vacant' : ''}`;
+  el.dataset.jo = joNo;
+  el.dataset.role = roleKey;
+
+  if(isVacant){
+    el.innerHTML = `
+      <div class="role">${roleLabel}</div>
+      <div class="nm vacant-label">공석</div>
+    `;
+  } else {
+    const codeText = codeLabel(person);
+    const unsavedClass = unsavedKeys.has(`${joNo}-${roleKey}`) ? ' unsaved' : '';
+    el.innerHTML = `
+      <div class="role">${roleLabel}</div>
+      <div class="nm${unsavedClass}">${codeText ? `<span class="code">${codeText}</span>` : ''}${person.name}</div>
+    `;
+  }
+
+  el.addEventListener('pointerdown', (e)=> onPointerDown(e, { type:'grid', jo: joNo, role: roleKey }, el));
+  return el;
+}
+
+function onPointerDown(e, source, el){
+  if(drag) return;
+
+  // 공석 카드는 끌 수는 없지만(옮길 사람이 없음), 탭으로 배치받는 대상으로는 써야 하므로
+  // 탭 감지는 하되 롱프레스 드래그는 활성화하지 않는다.
+  const isVacantGrid = source.type === 'grid' && el.classList.contains('vacant');
+
+  const x = e.clientX, y = e.clientY;
+
+  pending = { source, el, x, y };
+
+  window.addEventListener('pointermove', onPendingMove);
+  window.addEventListener('pointerup', onPendingUp);
+  window.addEventListener('pointercancel', onPendingCancel);
+
+  if(isVacantGrid) return; // 탭(pointerup) 처리만 필요, 롱프레스 타이머는 불필요
+
+  pending.timer = setTimeout(()=>{
+    if(!pending) return;
+    el.classList.add('pending');
+    if(navigator.vibrate) navigator.vibrate(12);
+  }, 130);
+
+  pending.activate = setTimeout(()=>{
+    if(!pending) return;
+    beginDrag(pending.source, pending.el, pending.x, pending.y);
+    pending = null;
+  }, LONGPRESS_MS);
+}
+
+function onPendingMove(e){
+  if(!pending) return;
+  const dx = e.clientX - pending.x;
+  const dy = e.clientY - pending.y;
+  if(Math.sqrt(dx*dx + dy*dy) > MOVE_CANCEL_PX){
+    cancelPending();
+  }
+}
+
+function onPendingUp(){
+  if(!pending) return;
+  const { source, el } = pending;
+  cancelPending();
+  handleCardTap(source, el);
+}
+function onPendingCancel(){ cancelPending(); }
+
+function cancelPending(){
+  if(!pending) return;
+  clearTimeout(pending.timer);
+  clearTimeout(pending.activate);
+  pending.el.classList.remove('pending');
+  window.removeEventListener('pointermove', onPendingMove);
+  window.removeEventListener('pointerup', onPendingUp);
+  window.removeEventListener('pointercancel', onPendingCancel);
+  pending = null;
+}
+
+function beginDrag(source, el, x, y){
+  window.removeEventListener('pointermove', onPendingMove);
+  window.removeEventListener('pointerup', onPendingUp);
+  window.removeEventListener('pointercancel', onPendingCancel);
+
+  el.classList.remove('pending');
+
+  const rect = el.getBoundingClientRect();
+  const ghost = el.cloneNode(true);
+  ghost.classList.add('ghost-card');
+  ghost.style.left = (rect.left + rect.width/2) + 'px';
+  ghost.style.top = (rect.top + rect.height/2) + 'px';
+  document.body.appendChild(ghost);
+
+  el.classList.add('dragging');
+
+  drag = { source, el, ghost };
+
+  hintbar.textContent = '카드를 놓을 위치 위로 이동하세요.';
+
+  window.addEventListener('pointermove', onDragMove);
+  window.addEventListener('pointerup', onDragEnd);
+  window.addEventListener('pointercancel', onDragEnd);
+}
+
+function onDragMove(e){
+  if(!drag) return;
+  e.preventDefault();
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+
+  drag.ghost.style.display = 'none';
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  drag.ghost.style.display = '';
+
+  const targetCard = under ? under.closest('.card[data-jo]') : null;
+
+  if(currentDropEl && currentDropEl !== targetCard){
+    currentDropEl.classList.remove('drop-target');
+    currentDropEl = null;
+  }
+  if(targetCard && targetCard !== drag.el){
+    targetCard.classList.add('drop-target');
+    currentDropEl = targetCard;
+  }
+
+  // 단계 카드를 미등록 패널 위로 끌면 미배치로 보낼 수 있음
+  const overPool = drag.source.type === 'grid' && !!(under && under.closest('#poolPanel'));
+  poolDropActive = overPool;
+  poolPanelEl.classList.toggle('pool-drop-target', overPool);
+}
+
+function onDragEnd(){
+  window.removeEventListener('pointermove', onDragMove);
+  window.removeEventListener('pointerup', onDragEnd);
+  window.removeEventListener('pointercancel', onDragEnd);
+
+  if(!drag) return;
+
+  drag.ghost.remove();
+  drag.el.classList.remove('dragging');
+  poolPanelEl.classList.remove('pool-drop-target');
+
+  let dropJo = null, dropRole = null;
+  if(currentDropEl){
+    currentDropEl.classList.remove('drop-target');
+    dropJo = Number(currentDropEl.dataset.jo);
+    dropRole = currentDropEl.dataset.role;
+  }
+  currentDropEl = null;
+
+  const source = drag.source;
+  const droppedOnPool = poolDropActive;
+  poolDropActive = false;
+  drag = null;
+
+  if(droppedOnPool && source.type === 'grid'){
+    handleSendToPool(source.jo, source.role);
+    return;
+  }
+
+  if(dropJo === null){
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+    return;
+  }
+
+  if(source.type === 'grid'){
+    if(dropJo === source.jo && dropRole === source.role){
+      hintbar.textContent = '카드를 눌러서 끌어보세요.';
+      return;
+    }
+    handleGridSwap(source.jo, source.role, dropJo, dropRole);
+  } else if(source.type === 'pool'){
+    handlePoolDrop(source.id, dropJo, dropRole);
+  }
+}
+
+function sameCardSource(a, b){
+  if(a.type !== b.type) return false;
+  if(a.type === 'pool') return a.id === b.id;
+  return a.jo === b.jo && a.role === b.role;
+}
+
+function clearCardSelection(){
+  if(selectedCardForMove && selectedCardForMove.el){
+    selectedCardForMove.el.classList.remove('card-selected');
+  }
+  selectedCardForMove = null;
+}
+
+// 드래그 대신 "탭으로 선택 → 탭으로 배치"하는 방식.
+function handleCardTap(source, el){
+  const isVacant = source.type === 'grid' && el.classList.contains('vacant');
+
+  if(!selectedCardForMove){
+    if(isVacant){
+      hintbar.textContent = '먼저 이동할 카드를 눌러 선택한 뒤, 옮길 빈 칸을 눌러주세요.';
+      return;
+    }
+    selectedCardForMove = { source, el };
+    el.classList.add('card-selected');
+    hintbar.textContent = '선택됨 — 이동할 칸을 눌러주세요. (같은 카드를 다시 누르면 취소)';
+    return;
+  }
+
+  // 같은 카드를 다시 탭하면 선택 취소
+  if(sameCardSource(selectedCardForMove.source, source)){
+    clearCardSelection();
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+    return;
+  }
+
+  // 그리드가 아닌 다른 카드(예: 다른 미배치 카드)를 탭하면 선택을 그 카드로 교체
+  if(source.type !== 'grid'){
+    clearCardSelection();
+    selectedCardForMove = { source, el };
+    el.classList.add('card-selected');
+    hintbar.textContent = '선택됨 — 이동할 칸을 눌러주세요. (같은 카드를 다시 누르면 취소)';
+    return;
+  }
+
+  const srcSource = selectedCardForMove.source;
+  clearCardSelection();
+
+  if(srcSource.type === 'grid'){
+    handleGridSwap(srcSource.jo, srcSource.role, source.jo, source.role);
+  } else if(srcSource.type === 'pool'){
+    handlePoolDrop(srcSource.id, source.jo, source.role);
+  }
+}
+
+function handleGridSwap(sourceJo, sourceRole, dropJo, dropRole){
+  const a = findSlot(sourceJo, sourceRole);
+  const b = findSlot(dropJo, dropRole);
+  setSlot(sourceJo, sourceRole, b);
+  setSlot(dropJo, dropRole, a);
+
+  unsavedKeys.add(`${sourceJo}-${sourceRole}`);
+  unsavedKeys.add(`${dropJo}-${dropRole}`);
+
+  showToast(`${a.name || '공석'} ↔ ${b.name || '공석'} 자리 교체 완료`);
+  render(dropJo, dropRole);
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+  document.getElementById('dupPanel').style.display = 'none';
+
+  const historyText = `${sourceJo}단계 ${ROLE_LABEL[sourceRole]}(${a.name || '공석'}) ↔ ${dropJo}단계 ${ROLE_LABEL[dropRole]}(${b.name || '공석'})`;
+  addHistoryLocal(historyText);
+  pendingHistoryTexts.push(historyText);
+}
+
+function handlePoolDrop(poolId, dropJo, dropRole){
+  const person = unregisteredPeople.find(p=> p.id === poolId);
+  if(!person){
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+    return;
+  }
+
+  const displaced = findSlot(dropJo, dropRole);
+  setSlot(dropJo, dropRole, { code: person.code, lvl: person.lvl, name: person.name });
+
+  unregisteredPeople = unregisteredPeople.filter(p=> p.id !== poolId);
+  if(displaced.name){
+    unregisteredPeople.push({ id: poolIdCounter++, code: displaced.code, lvl: displaced.lvl, name: displaced.name });
+  }
+  renderPool();
+
+  unsavedKeys.add(`${dropJo}-${dropRole}`);
+
+  const displacedText = displaced.name ? ` (${displaced.name}은 미등록으로 이동)` : ' (공석에 배치)';
+  showToast(`${person.name} → ${dropJo}단계 ${ROLE_LABEL[dropRole]} 배치${displacedText}`);
+  render(dropJo, dropRole);
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+  document.getElementById('dupPanel').style.display = 'none';
+
+  const historyText = displaced.name
+    ? `${dropJo}단계 ${ROLE_LABEL[dropRole]}: ${displaced.name} → ${person.name} 신규 배치 (${displaced.name}은 미등록으로 이동)`
+    : `${dropJo}단계 ${ROLE_LABEL[dropRole]} 공석 → ${person.name} 배치`;
+  addHistoryLocal(historyText);
+  pendingHistoryTexts.push(historyText);
+}
+
+function emptySlot(){
+  return { code:'', lvl:'', name:'' };
+}
+
+function handleSendToPool(jo, role){
+  const person = findSlot(jo, role);
+  if(!person || !person.name){
+    hintbar.textContent = '카드를 눌러서 끌어보세요.';
+    return;
+  }
+
+  unregisteredPeople.push({ id: poolIdCounter++, code: person.code, lvl: person.lvl, name: person.name });
+  setSlot(jo, role, emptySlot());
+  renderPool();
+
+  unsavedKeys.add(`${jo}-${role}`);
+
+  showToast(`${person.name} → 미등록으로 이동 (${jo}단계 ${ROLE_LABEL[role]} 공석)`);
+  render(jo, role);
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+  document.getElementById('dupPanel').style.display = 'none';
+
+  const historyText = `${jo}단계 ${ROLE_LABEL[role]}: ${person.name} → 미등록으로 이동 (공석)`;
+  addHistoryLocal(historyText);
+  pendingHistoryTexts.push(historyText);
+}
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  data = JSON.parse(JSON.stringify(initialData));
+  roleKeys = buildRoleKeys(DEFAULT_COLS);
+  ROLE_LABEL = defaultRoleLabel();
+  unregisteredPeople = makeInitialPool();
+  renderPool();
+  unsavedKeys.clear();
+  selectedJoForGroupMove = null;
+  selectedCardForMove = null;
+  data.forEach(j=> roleKeys.forEach(r=> unsavedKeys.add(`${j.no}-${r}`)));
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+  render();
+  document.getElementById('dupPanel').style.display = 'none';
+  showToast('처음 배치로 되돌렸습니다 (아직 저장 전)');
+  const historyText = '전체 단계 구성을 처음 배치로 되돌림';
+  addHistoryLocal(historyText);
+  pendingHistoryTexts.push(historyText);
+});
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  if(unsavedKeys.size === 0 && pendingHistoryTexts.length === 0){
+    showToast('저장할 변경사항이 없습니다');
+    return;
+  }
+  showToast('저장 중...');
+  const historyText = pendingHistoryTexts.length ? pendingHistoryTexts.join(' / ') : undefined;
+  const useSheet = sheetReady();
+  const ok = useSheet
+    ? await saveToSheet(historyText)
+    : saveLocal(activePlan, data, roleKeys, unregisteredPeople, historyLog);
+  if(ok){
+    unsavedKeys.clear();
+    pendingHistoryTexts = [];
+    render();
+    showToast(useSheet ? '구글시트에 저장되었습니다' : '이 기기(브라우저)에 저장되었습니다');
+  }
+});
+
+document.getElementById('dupBtn').addEventListener('click', runDuplicateCheck);
+
+document.getElementById('loadBtn').addEventListener('click', ()=>{
+  loadFromSheet(false);
+});
+
+// ---- 1안 전체를 2안으로 복사해서 저장 ----
+document.getElementById('copyPlanBtn').addEventListener('click', async ()=>{
+  // 현재 화면이 1안이면 지금 작업 상태를, 아니면 저장된 1안 스냅샷(없으면 기본값)을 소스로 쓴다.
+  let sourceData, sourceRoleKeys, sourcePool;
+  if(activePlan === '1'){
+    sourceData = data;
+    sourceRoleKeys = roleKeys;
+    sourcePool = unregisteredPeople;
+  } else if(plans['1']){
+    sourceData = plans['1'].data;
+    sourceRoleKeys = plans['1'].roleKeys;
+    sourcePool = plans['1'].unregisteredPeople;
+  } else {
+    sourceData = JSON.parse(JSON.stringify(initialData));
+    sourceRoleKeys = buildRoleKeys(DEFAULT_COLS);
+    sourcePool = makeInitialPool();
+  }
+
+  const copiedData = JSON.parse(JSON.stringify(sourceData));
+  const copiedPool = JSON.parse(JSON.stringify(sourcePool));
+
+  showToast('2안으로 복사해서 저장 중...');
+  const ok = sheetReady()
+    ? await saveToSheet('1안 전체를 2안으로 복사', '2', copiedData, sourceRoleKeys, copiedPool)
+    : saveLocal('2', copiedData, sourceRoleKeys, copiedPool, plans['2'] ? plans['2'].historyLog : []);
+  if(!ok) return;
+
+  // 2안 스냅샷 갱신(2안 탭으로 전환할 때 곧바로 반영되도록)
+  plans['2'] = {
+    data: copiedData,
+    unsavedKeys: new Set(),
+    historyLog: plans['2'] ? plans['2'].historyLog : [],
+    unregisteredPeople: copiedPool,
+    selectedJoForGroupMove: null,
+    pendingHistoryTexts: [],
+    roleKeys: sourceRoleKeys,
+    roleLabel: buildRoleLabelMap(sourceRoleKeys),
+  };
+
+  if(activePlan === '2'){
+    loadWorkingState(plans['2']);
+    render();
+    renderPool();
+    renderHistory();
+  }
+
+  showToast('1안을 2안으로 복사해서 저장했습니다');
+});
+
+// ---- 엑셀 저장 (A4 세로 인쇄용, 단계별 한 줄) ----
+document.getElementById('xlsxBtn').addEventListener('click', async ()=>{
+  // 이름 옆에 단계 표시 (예: "성기현(5)", 헬퍼는 코드 그대로)
+  const labelText = p => {
+    if(!p || !p.name) return '공석';
+    if(p.code === '교사' || p.code === '헬퍼') return `${p.name} ${p.code}`;
+    if(p.lvl && p.lvl !== 'H') return `${p.name}(${p.lvl})`;
+    return p.name;
+  };
+  const phoneText = p => (p && p.name && rosterByName[String(p.name).trim()]) ? (rosterByName[String(p.name).trim()].phone || '') : '';
+
+  const colHeaderRow = ['단계'];
+  roleKeys.forEach(k=> colHeaderRow.push(ROLE_LABEL[k], '전화번호'));
+  const totalCols = colHeaderRow.length;
+
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(`63기 ${activePlan}안`, {
+    pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      margins: { left:0.5, right:0.5, top:0.6, bottom:0.6, header:0.3, footer:0.3 } },
+  });
+
+  ws.columns = [{ width: 8 }, ...roleKeys.flatMap(()=> [{ width: 14 }, { width: 20 }])];
+
+  const THIN = { style: 'thin', color: { argb: 'FF000000' } };
+  const BORDER_ALL = { top: THIN, left: THIN, bottom: THIN, right: THIN };
+  const FILL_COL_HEADER = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E6F5' } };
+  const FILL_STAGE = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F3F3' } };
+
+  function styleRow(row, { bold, fill, border, align, size } = {}){
+    row.eachCell({ includeEmpty: true }, cell=>{
+      if(bold !== undefined) cell.font = { bold, size: size || 11 };
+      if(fill) cell.fill = fill;
+      if(border) cell.border = BORDER_ALL;
+      cell.alignment = { vertical:'middle', horizontal: align || 'center', wrapText: true };
+    });
+  }
+
+  const titleRow = ws.addRow([`제63기 전도폭발훈련 단계별 수업 스탭 구성`]);
+  ws.mergeCells(titleRow.number, 1, titleRow.number, totalCols);
+  styleRow(titleRow, { bold:true, size:18 });
+  titleRow.height = 26;
+
+  ws.addRow([]); // 여백 한 줄
+
+  const headerExcelRow = ws.addRow(colHeaderRow);
+  styleRow(headerExcelRow, { bold:true, fill: FILL_COL_HEADER, border:true });
+
+  data.forEach(j=>{
+    const rowValues = [`${j.no}단계`];
+    roleKeys.forEach(k=>{
+      rowValues.push(labelText(j[k]), phoneText(j[k]));
+    });
+    const dataRow = ws.addRow(rowValues);
+    styleRow(dataRow, { bold:false, border:true });
+    dataRow.getCell(1).fill = FILL_STAGE;
+    dataRow.getCell(1).font = { bold:true, size:11 };
+    dataRow.height = 24;
+  });
+
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `63기_${activePlan}안_단계별스탭구성.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showToast('엑셀 파일로 저장했습니다');
+});
+
+// ---- 설정 (단계당 스탭 칸 수) ----
+const settingsOverlay = document.getElementById('settingsOverlay');
+
+function openSettings(){
+  document.getElementById('structColsInput').value = roleKeys.length;
+  settingsOverlay.classList.remove('hidden');
+}
+function closeSettings(){
+  settingsOverlay.classList.add('hidden');
+}
+
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+document.getElementById('settingsCancelBtn').addEventListener('click', closeSettings);
+settingsOverlay.addEventListener('click', (e)=>{
+  if(e.target === settingsOverlay) closeSettings();
+});
+
+document.getElementById('settingsApplyBtn').addEventListener('click', ()=>{
+  const cols = parseInt(document.getElementById('structColsInput').value, 10);
+  if(!cols || cols < 1 || cols > 8){
+    showToast('열 값은 1~8 사이로 입력해주세요');
+    return;
+  }
+  applyStructure(cols);
+  closeSettings();
+});
+
+function applyStructure(newCols){
+  const oldRoleKeys = roleKeys.slice();
+  const newRoleKeys = buildRoleKeys(newCols);
+  const newRoleLabel = buildRoleLabelMap(newRoleKeys);
+
+  // 사라지는 칸(열)의 인원 -> 미등록
+  data.forEach(row=>{
+    oldRoleKeys.forEach(k=>{
+      if(!newRoleKeys.includes(k) && row[k] && row[k].name){
+        unregisteredPeople.push({ id: poolIdCounter++, code: row[k].code, lvl: row[k].lvl, name: row[k].name });
+      }
+    });
+  });
+
+  const newData = [];
+  for(let i=0;i<STAGE_COUNT;i++){
+    const no = i + 1;
+    const row = { no, group: `${no}단계` };
+    newRoleKeys.forEach(k=>{
+      row[k] = (data[i] && data[i][k]) ? data[i][k] : emptySlot();
+    });
+    newData.push(row);
+  }
+
+  data = newData;
+  roleKeys = newRoleKeys;
+  ROLE_LABEL = newRoleLabel;
+
+  unsavedKeys.clear();
+  data.forEach(j=> roleKeys.forEach(k=> unsavedKeys.add(`${j.no}-${k}`)));
+  selectedCardForMove = null;
+
+  renderPool();
+  render();
+  document.getElementById('dupPanel').style.display = 'none';
+  hintbar.textContent = '카드를 눌러서 끌어보세요.';
+
+  const historyText = `구조 변경: 5단계 × ${newCols}열 (아직 저장 전)`;
+  addHistoryLocal(historyText);
+  pendingHistoryTexts.push(historyText);
+  showToast(`단계당 스탭 칸을 ${newCols}개로 변경했습니다`);
+}
+
+render();
+renderPool();
+loadFromSheet(true);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

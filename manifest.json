@@ -1,0 +1,17 @@
+{
+  "name": "수주반 63기 단계별 수업 스탭 구성검토",
+  "short_name": "63기 스탭구성",
+  "description": "수주반 63기 단계별(1~5단계) 수업 스탭 구성을 검토하는 앱",
+  "lang": "ko",
+  "start_url": "./index_63th_stage_staff.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B2A4A",
+  "theme_color": "#1B2A4A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
